@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b2a6b"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/svg+xml" href="logo.svg">
+<title>Counter Saathi - Live desk for bank staff</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background-image:radial-gradient(circle at 100% 0,#e0457b14,transparent 40%),radial-gradient(circle at 0 30%,#1565c014,transparent 40%);font:16px/1.4 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;background:#f3f5fb;color:#14213d;padding-bottom:90px}
+header{background:linear-gradient(135deg,#1b2a6b,#6a2fb0 60%,#e0457b);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 18px;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px #0003}
+header h1{margin:0;font-size:22px;letter-spacing:.2px}.logo{display:inline-flex;filter:drop-shadow(0 2px 4px #0005)}
+header small{opacity:.85;display:block;font-size:12.5px;margin-top:2px}
+#back{display:none;border:0;background:#ffffff33;color:#fff;font-size:15px;border-radius:20px;padding:6px 12px;font-weight:600}
+.wrap{padding:14px;max-width:640px;margin:auto}
+.ticker{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.tk{flex:0 0 auto;background:#fff;border-left:5px solid #6a2fb0;border-radius:14px;padding:9px 12px;box-shadow:0 1px 6px #0001;min-width:120px}
+.tk b{display:block;font-size:12px;color:#5b6786;font-weight:600}.tk span{font-size:18px;font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.tile{position:relative;overflow:hidden;border:0;border-radius:22px;padding:16px 14px;color:#fff;text-align:left;min-height:118px;font-size:16px;font-weight:700;box-shadow:0 4px 14px #0002;display:flex;flex-direction:column;justify-content:space-between}
+.tile::after{content:'';position:absolute;right:-24px;top:-24px;width:90px;height:90px;border-radius:50%;background:#ffffff26}.tile i{font-style:normal;font-size:28px;background:#ffffff33;border-radius:14px;width:46px;height:46px;display:flex;align-items:center;justify-content:center}.tile small{font-weight:500;opacity:.92;font-size:12.5px;line-height:1.25}
+.c1{background:linear-gradient(135deg,#1565c0,#42a5f5)}.c2{background:linear-gradient(135deg,#e08a00,#ffc83d)}.c3{background:linear-gradient(135deg,#6a1b9a,#c06cf0)}
+.c4{background:linear-gradient(135deg,#1b8a4a,#6bd68b)}.c5{background:linear-gradient(135deg,#c62828,#ff7a6b)}.c7{background:linear-gradient(135deg,#ad1457,#f06292)}.c8{background:linear-gradient(135deg,#283593,#7986cb)}.c9{background:linear-gradient(135deg,#37474f,#78909c)}.c6{background:linear-gradient(135deg,#00838f,#4dd0e1)}
+.card{background:#fff;border-radius:18px;padding:14px;margin-top:12px;box-shadow:0 1px 8px #0001}
+.card h3{margin:0 0 8px;font-size:16px}
+input,select{width:100%;font-size:17px;padding:12px;border:2px solid #d5dbee;border-radius:12px;background:#fff;color:#14213d;margin-top:6px}
+input:focus,select:focus{outline:0;border-color:#6a2fb0}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:700;color:#fff;background:#6a2fb0;margin-top:10px;width:100%}
+.btn.sm{width:auto;padding:8px 12px;font-size:14px;margin:6px 6px 0 0}.btn.alt{background:#1565c0}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eef0f7}.row:last-child{border:0}
+.row b{color:#5b6786;font-weight:600;font-size:14px}.row span{text-align:right;font-weight:600;word-break:break-word}
+.note{font-size:12.5px;color:#5b6786;margin-top:8px;line-height:1.4}.warn{background:#fff6dd;border-left:4px solid #e0a000;padding:8px 10px;border-radius:8px;font-size:12.5px;margin-top:10px;color:#6b4a00}
+.err{background:#fde8e8;color:#8a1c1c;padding:10px;border-radius:10px;margin-top:10px}
+.ok{display:inline-block;background:#e3f7ea;color:#126a35;border-radius:10px;padding:2px 8px;font-size:12px;font-weight:700}.no{display:inline-block;background:#fde8e8;color:#8a1c1c;border-radius:10px;padding:2px 8px;font-size:12px;font-weight:700}
+.big{font-size:26px;font-weight:800}
+.fx{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fx div{background:#f3f5fb;border-radius:12px;padding:8px 10px}.fx b{display:block;font-size:13px}.fx span{font-weight:800;font-size:16px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:8px}.cal div{padding:8px 0;border-radius:10px;font-weight:600;background:#f3f5fb}
+.cal .h{background:#fde0e0;color:#a31616}.cal .n{background:#ffe9c7;color:#8a5200}.cal .t{outline:3px solid #6a2fb0}.cal .d{background:none;font-size:12px;color:#5b6786}
+.lg{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;margin-top:8px}.lg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:4px;vertical-align:-1px}
+footer{text-align:center;padding:18px 14px;font-size:13px;color:#5b6786}footer a{color:#6a2fb0;font-weight:700;text-decoration:none}
+.a2h{margin-top:12px;background:#fff;border-radius:16px;padding:12px;font-size:13px}
+.out{font-size:18px;font-weight:700;background:#eef2ff;border-radius:12px;padding:12px;margin-top:10px;word-break:break-word}
+/* Apple-style restyle (look only) */
+body{background:#fff!important;background-image:none!important;color:#1d1d1f!important;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif!important;letter-spacing:-.011em;-webkit-font-smoothing:antialiased}
+header{background:rgba(255,255,255,.82)!important;color:#1d1d1f!important;backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);box-shadow:none!important;border-bottom:1px solid #e8e8ed}
+header h1{font-weight:700!important;letter-spacing:-.03em!important}header small{opacity:1!important;color:#6e6e73}
+#back,.btn{background:rgba(120,120,128,.14)!important;color:#0071e3!important;border-radius:999px!important;font-weight:500!important}
+.tile{background:#f5f5f7!important;color:#1d1d1f!important;box-shadow:none!important;border-radius:24px!important}
+.tile::after{display:none!important}.tile i{background:#fff!important;border-radius:14px!important}
+.tile small{opacity:1!important;color:#6e6e73!important}
+.tk{background:#f5f5f7!important;border-left:none!important;box-shadow:none!important;border-radius:18px!important}
+.tk b{color:#6e6e73!important}
+.card{background:#f5f5f7!important;box-shadow:none!important;border-radius:22px!important}
+input,select,textarea{background:#f5f5f7!important;border:none!important;border-radius:12px!important;color:#1d1d1f!important}
+button.go,button.p,.btn.g,.primary{background:#0071e3!important;color:#fff!important;border-radius:999px!important}
+#foot,footer{color:#6e6e73!important}#foot a,footer a{color:#0071e3!important}
+.tile i{background:none!important;box-shadow:none!important;width:auto!important;height:auto!important;justify-content:flex-start!important;font-size:24px!important}.tile i svg{width:26px;height:26px}
+</style></head><body>
+<header><div style="display:flex;align-items:center;gap:10px"><button id="back" type="button">&#8592; Back</button><span class="logo"><svg width="40" height="40" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a6b"/><stop offset=".55" stop-color="#6a2fb0"/><stop offset="1" stop-color="#e0457b"/></linearGradient><linearGradient id="ly1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f2a900"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#lg1)"/><path d="M256 96 L408 180 H104 Z" fill="#fff"/><rect x="128" y="204" width="48" height="148" rx="10" fill="#fff"/><rect x="232" y="204" width="48" height="148" rx="10" fill="#fff"/><rect x="336" y="204" width="48" height="148" rx="10" fill="#fff"/><rect x="96" y="372" width="320" height="34" rx="12" fill="#fff"/><circle cx="256" cy="140" r="17" fill="url(#ly1)"/><path d="M120 330 L196 276 L252 306 L330 232 L392 262" fill="none" stroke="url(#ly1)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle cx="392" cy="262" r="13" fill="url(#ly1)"/></svg>
+</span><h1>Counter Saathi</h1></div><small id="sub" style="margin-left:50px">Live rates + lookups for bank staff</small></header>
+<div class="wrap" id="app"></div>
+<footer>Prepared and designed by <a href="https://crackexam.co.in" target="_blank" rel="noopener">Crackexam.co.in Team</a><br>Reference tool only. Not an official bank or RBI rate. Check source before any transaction.</footer>
+<script>
+var $=function(s){return document.querySelector(s)};
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var FX=null,GOLD=null,LIVE=null;
+function getJSON(u){return fetch(u).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});}
+function ist(ms){return new Date(ms).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Asia/Kolkata'})+' IST';}
+function loadFX(){
+ return Promise.all([getJSON('https://api.coinbase.com/v2/exchange-rates?currency=USD').catch(function(){return null}),getJSON('https://open.er-api.com/v6/latest/USD').catch(function(){return null}),getJSON('https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR').catch(function(){return null})]).then(function(a){
+  var cb=a[0]&&a[0].data&&a[0].data.rates,er=a[1]&&a[1].result==='success'?a[1]:null,ecb=a[2]&&a[2].rates?a[2]:null;
+  if(!cb&&!er)throw new Error('no fx');
+  var rates={},src={},fiat=er?Object.keys(er.rates):FAV;
+  fiat.forEach(function(c){if(cb&&cb[c]){rates[c]=Number(cb[c]);src[c]='live';}else if(er&&er.rates[c]){rates[c]=er.rates[c];src[c]='daily';}});
+  FX={rates:rates,src:src,fetched:Date.now(),cbOK:!!cb,er:er,ecb:ecb,time_last_update_utc:er?er.time_last_update_utc:'',time_next_update_utc:er?er.time_next_update_utc:''};return FX;});}
+function loadGold(){return Promise.all([getJSON('https://api.gold-api.com/price/XAU'),getJSON('https://api.gold-api.com/price/XAG')]).then(function(a){GOLD={au:a[0],ag:a[1],fetched:Date.now()};return GOLD;});}
+function inr(n,d){return '\u20b9'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:d==null?2:d,minimumFractionDigits:d==null?2:d});}
+function dt(s){var x=new Date(s);return isNaN(x)?'':x.toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}
+var OZ=31.1034768;
+function usdinr(){return FX&&FX.rates&&FX.rates.INR;}
+function goldPerG(){return GOLD&&usdinr()?GOLD.au.price/OZ*usdinr():null;}
+function silverPerKg(){return GOLD&&usdinr()?GOLD.ag.price/OZ*1000*usdinr():null;}
+var TILES=[['forex','c1','&#128177;','Forex & Currency','Live INR rates + converter'],['gold','c2','&#129689;','Gold & Silver','Indicative per gram / 10g'],['ifsc','c3','&#127970;','IFSC Finder','Branch, MICR, SWIFT, NEFT/RTGS'],['pin','c4','&#128238;','PIN & Post Office','PIN to office, name to PIN'],['cal','c5','&#128197;','Bank Working Days','Sundays, 2nd/4th Sat, cheque validity'],['words','c6','&#9997;&#65039;','Amount in Words','Cheque / voucher words'],['wh','c7','&#127760;','World Holidays','Settlement-day check by country'],['macro','c8','&#128200;','Economy Data','World Bank: inflation, rates, GDP'],['clock','c9','&#128346;','World Clock','Forex centres, live time']];
+function home(){
+ $('#back').style.display='none';$('#sub').textContent='Live rates + lookups for bank staff';
+ var h='<div class="ticker" id="tick"><div class="tk"><b>USD / INR</b><span>...</span></div><div class="tk"><b>Gold 24K / 10g</b><span>...</span></div><div class="tk"><b>Silver / kg</b><span>...</span></div></div><div class="grid">';
+ TILES.forEach(function(t){h+='<button class="tile '+t[1]+'" data-go="'+t[0]+'" type="button"><i>'+t[2]+'</i><span>'+t[3]+'<br><small>'+t[4]+'</small></span></button>';});
+ h+='</div><div class="a2h"><b>Add to Home Screen (iPhone):</b> tap Share, then "Add to Home Screen". On Android Chrome: menu, then "Install app" / "Add to Home screen".</div>';
+ h+='<div class="card"><h3>About the data</h3><div class="note">Everything on this page is fetched live from free public sources when you open it. Nothing is typed in by hand. Forex: Coinbase live fiat rates, with ExchangeRate-API (daily) and ECB/Frankfurter (daily) shown for comparison. Gold/silver: gold-api.com spot (international, USD, with its own timestamp). Live tools refresh every 3 minutes and show the real as-of time. IFSC: Razorpay IFSC dataset (from RBI lists). PIN: India Post data via postalpincode.in. If a source is down, that tool shows an error instead of a guess.</div></div>';
+ $('#app').innerHTML=h;fillTicker();
+}
+function fillTicker(){
+ Promise.all([loadFX().catch(function(){}),loadGold().catch(function(){})]).then(function(){
+  var e=$('#tick');if(!e)return;var u=usdinr(),g=goldPerG(),s=silverPerKg();
+  var tm=function(ms){return ms?'<small style="font-size:11px;color:#5b6786;display:block">'+ist(ms).replace(' IST','')+'</small>':''};
+  e.innerHTML='<div class="tk"><b>USD / INR '+(FX&&FX.src.INR==='live'?'(live)':'(daily)')+'</b><span>'+(u?inr(u):'n/a')+'</span>'+tm(FX&&FX.fetched)+'</div><div class="tk"><b>Gold 24K / 10g (spot)</b><span>'+(g?inr(g*10,0):'n/a')+'</span>'+tm(GOLD&&Date.parse(GOLD.au.updatedAt))+'</div><div class="tk"><b>Silver / kg (spot)</b><span>'+(s?inr(s,0):'n/a')+'</span>'+tm(GOLD&&Date.parse(GOLD.ag.updatedAt))+'</div>';});
+}
+function open_(k){LIVE=null;
+ $('#back').style.display='inline-block';location.hash=k;window.scrollTo(0,0);
+ var t=TILES.filter(function(x){return x[0]===k})[0];$('#sub').textContent=t?t[3]:'';
+ ({forex:vForex,gold:vGold,ifsc:vIfsc,pin:vPin,cal:vCal,words:vWords,wh:vWH,macro:vMacro,clock:vClock})[k]();
+}
+/* FOREX */
+var FAV=['USD','EUR','GBP','AED','SAR','KWD','QAR','OMR','BHD','SGD','AUD','CAD','JPY','CHF','CNY','HKD','MYR','NZD','THB','ZAR'];
+function paintFX(){
+ var rr=FX.rates,codes=Object.keys(rr).sort();var keep=function(id,d){var e=$('#'+id);return e&&e.value?e.value:d};
+ var f0=keep('from','USD'),t0=keep('to','INR');
+ var opt=function(sel){return codes.map(function(c){return '<option'+(c===sel?' selected':'')+'>'+c+'</option>'}).join('')};
+ $('#from').innerHTML=opt(f0);$('#to').innerHTML=opt(t0);
+ var calc=function(){var a=parseFloat($('#amt').value)||0,f=$('#from').value,t=$('#to').value;var v=a/FX.rates[f]*FX.rates[t];$('#res').textContent=a.toLocaleString('en-IN')+' '+f+' = '+v.toLocaleString('en-IN',{maximumFractionDigits:4})+' '+t;};
+ ['amt','from','to'].forEach(function(i){var e=$('#'+i);e.oninput=calc});calc();
+ $('#fxnote').innerHTML='Fetched '+ist(FX.fetched)+'. '+(FX.cbOK?'Rates: Coinbase fiat exchange rates (live feed, no timestamp of its own, so the fetch time is shown).':'Coinbase unavailable, showing daily rates.')+(FX.er?' Codes Coinbase lacks fall back to ExchangeRate-API daily data.':'');
+ $('#fxg').innerHTML=FAV.filter(function(c){return rr[c]}).map(function(c){return '<div><b>'+c+' <small style="font-weight:600;color:'+(FX.src[c]==='live'?'#126a35':'#8a5200')+'">'+(FX.src[c]==='live'?'live':'daily')+'</small></b><span>'+inr(rr.INR/rr[c],c==='JPY'||c==='THB'?3:2)+'</span></div>'}).join('');
+ var cmp='<div class="row"><b>Coinbase (live)</b><span>'+(FX.cbOK&&FX.src.INR==='live'?inr(rr.INR,4)+'<br><small>fetched '+ist(FX.fetched)+'</small>':'n/a')+'</span></div>';
+ cmp+='<div class="row"><b>ExchangeRate-API (daily)</b><span>'+(FX.er?inr(FX.er.rates.INR,4)+'<br><small>source updated '+esc(FX.er.time_last_update_utc.replace(' +0000',' UTC'))+'</small>':'n/a')+'</span></div>';
+ cmp+='<div class="row"><b>ECB via Frankfurter (daily)</b><span>'+(FX.ecb?inr(FX.ecb.rates.INR,4)+'<br><small>ECB reference date '+esc(FX.ecb.date)+'</small>':'n/a')+'</span></div>';
+ $('#fxc').innerHTML=cmp;
+}
+function vForex(){
+ $('#app').innerHTML='<div class="card"><h3>Currency converter</h3><input id="amt" type="number" inputmode="decimal" value="1000"><select id="from"></select><select id="to"></select><div class="out" id="res">Loading...</div><div class="note" id="fxnote"></div></div><div class="card"><h3>1 unit = INR</h3><div class="fx" id="fxg"></div></div><div class="card"><h3>USD / INR: 3 sources side by side</h3><div id="fxc"></div><div class="note">They differ because they update at different times. Auto-refreshes every 3 minutes; only the Coinbase line moves intraday.</div></div><div class="warn">Reference rates, not bank TT/BC buying or selling rates and not the RBI/FBIL reference rate. Branch forex cards and the treasury rate sheet decide the actual rate. No free official intraday INR feed exists, so live here means a market reference feed.</div>';
+ var run=function(){loadFX().then(paintFX).catch(function(){if(!FX)$('#res').innerHTML='<span class="err">Could not load rates. Check internet and reopen.</span>';});};
+ run();LIVE=run;
+}
+/* GOLD */
+function paintGold(){
+ var g=goldPerG(),s=silverPerKg();
+ $('#gc').innerHTML='<h3>Gold (spot, converted)</h3><div class="row"><b>24K (999) per gram</b><span class="big">'+inr(g)+'</span></div><div class="row"><b>24K per 10 g</b><span>'+inr(g*10,0)+'</span></div><div class="row"><b>22K (916) per gram</b><span>'+inr(g*22/24)+'</span></div><div class="row"><b>22K per 10 g</b><span>'+inr(g*22/24*10,0)+'</span></div><div class="row"><b>18K per gram</b><span>'+inr(g*18/24)+'</span></div><h3 style="margin-top:14px">Silver</h3><div class="row"><b>Per kg</b><span>'+inr(s,0)+'</span></div><div class="row"><b>Per gram</b><span>'+inr(s/1000)+'</span></div><div class="note">Gold: US$ '+GOLD.au.price.toLocaleString()+' per troy oz, source time '+ist(GOLD.au.updatedAt)+'. Silver: US$ '+GOLD.ag.price+' per oz, source time '+ist(GOLD.ag.updatedAt)+'. USD/INR '+usdinr().toFixed(4)+' ('+(FX.src.INR==='live'?'Coinbase live, fetched '+ist(FX.fetched):'daily rate, source updated '+esc(FX.time_last_update_utc)+')')+'. Page fetched '+ist(GOLD.fetched)+', auto-refresh every 3 minutes. 1 troy oz = 31.1035 g. Carat values are straight purity ratios.</div>';
+ var w=$('#gw');if(w&&w.oninput)w.oninput();
+}
+function vGold(){
+ $('#app').innerHTML='<div class="card" id="gc">Loading...</div><div class="card"><h3>Weight value</h3><input id="gw" type="number" inputmode="decimal" placeholder="Weight in grams"><select id="gk"><option value="24">24K</option><option value="22" selected>22K</option><option value="18">18K</option></select><div class="out" id="gv">Enter weight</div></div><div class="card"><h3>Indian market rate (IBJA / local)</h3><div class="note">Not shown. No free, keyless, reliable feed exists for the Indian retail or IBJA rate that a web page may read, and I will not guess one. Check <a href="https://ibjarates.com" target="_blank" rel="noopener">ibjarates.com</a> or your bank circular.</div></div><div class="warn">Indicative only. International spot converted with USD/INR. Does NOT include import duty, GST or making charges, so it differs from the Indian rate (often by several percent). For gold loan valuation use your bank\'s circular rate.</div>';
+ var wf=function(){var w=parseFloat($('#gw').value),g=goldPerG();if(!w||!g){$('#gv').textContent='Enter weight';return;}$('#gv').textContent=w+' g at '+$('#gk').value+'K = '+inr(w*g*($('#gk').value/24))+' (indicative)';};
+ $('#gw').oninput=wf;$('#gk').oninput=wf;
+ var run=function(){Promise.all([loadFX(),loadGold()]).then(function(){paintGold();wf();}).catch(function(){if(!GOLD)$('#gc').innerHTML='<span class="err">Could not load gold price right now.</span>';});};
+ run();LIVE=run;
+}
+
+/* WORLD HOLIDAYS */
+function vWH(){
+ $('#app').innerHTML='<div class="card"><h3>Public holidays abroad</h3><select id="wc"><option>Loading countries...</option></select><div id="wr"></div><div class="note">Source: Nager.Date public holiday API. Useful to check settlement/value dates for forex and remittance counterparties. India is NOT covered by this source; use the RBI list on the Working Days page. Dates are national public holidays; regional or bank-specific closures are not included.</div></div>';
+ getJSON('https://date.nager.at/api/v3/AvailableCountries').then(function(l){l=l.filter(function(c){return c.countryCode!=='IN'}).sort(function(a,b){return a.name<b.name?-1:1});
+  var pref='US';$('#wc').innerHTML=l.map(function(c){return '<option value="'+c.countryCode+'"'+(c.countryCode===pref?' selected':'')+'>'+esc(c.name)+'</option>'}).join('');
+  var go=function(){var cc=$('#wc').value,y=new Date().getFullYear();$('#wr').innerHTML='<div class="note">Loading...</div>';
+   Promise.all([getJSON('https://date.nager.at/api/v3/PublicHolidays/'+y+'/'+cc),getJSON('https://date.nager.at/api/v3/PublicHolidays/'+(y+1)+'/'+cc).catch(function(){return[]})]).then(function(a){
+    var t0=new Date(new Date().toDateString()),all=(a[0]||[]).concat(a[1]||[]).filter(function(h){return new Date(h.date)>=t0}).slice(0,12);
+    $('#wr').innerHTML=all.length?all.map(function(h){var d=new Date(h.date);return '<div class="row"><b>'+d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+'</b><span>'+esc(h.name)+(h.global?'':' <small>(some regions)</small>')+'</span></div>'}).join(''):'<div class="note">No upcoming holidays returned.</div>';
+   }).catch(function(){$('#wr').innerHTML='<div class="err">Could not load holidays for this country.</div>';});};
+  $('#wc').onchange=go;go();}).catch(function(){$('#wc').innerHTML='<option>Unavailable</option>';});
+}
+/* MACRO */
+function vMacro(){
+ var C=[['IN','India'],['US','United States'],['GB','United Kingdom'],['CN','China'],['JP','Japan'],['DE','Germany'],['AE','UAE'],['SG','Singapore']];
+ $('#app').innerHTML='<div class="card"><h3>Economy snapshot</h3><select id="mc">'+C.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>'}).join('')+'</select><div id="mr"></div><div class="note">Source: World Bank Open Data (api.worldbank.org). These are ANNUAL figures and the latest available year differs per indicator, so they lag by months to years. Each row shows its own year. For current RBI policy numbers see Bank Credit Meter.</div></div>';
+ var I=[['FP.CPI.TOTL.ZG','Inflation, consumer prices (annual %)'],['NY.GDP.MKTP.KD.ZG','GDP growth (annual %)'],['FR.INR.LEND','Lending interest rate (%)'],['FR.INR.RINR','Real interest rate (%)']];
+ var go=function(){var cc=$('#mc').value;$('#mr').innerHTML='<div class="note">Loading...</div>';
+  Promise.all(I.map(function(i){return getJSON('https://api.worldbank.org/v2/country/'+cc+'/indicator/'+i[0]+'?format=json&per_page=3&mrnev=1').then(function(d){var r=d&&d[1]&&d[1][0];return r&&r.value!=null?{l:i[1],v:r.value,y:r.date}:{l:i[1]}}).catch(function(){return {l:i[1],e:1}})})).then(function(a){
+   $('#mr').innerHTML=a.map(function(x){return '<div class="row"><b>'+esc(x.l)+'</b><span>'+(x.v!=null?x.v.toFixed(2)+'<br><small>year '+esc(x.y)+'</small>':(x.e?'source error':'not published'))+'</span></div>'}).join('');});};
+ $('#mc').onchange=go;go();
+}
+/* CLOCK */
+function vClock(){
+ var Z=[['Mumbai / Delhi','Asia/Kolkata'],['Dubai','Asia/Dubai'],['London','Europe/London'],['Frankfurt','Europe/Berlin'],['New York','America/New_York'],['Singapore','Asia/Singapore'],['Hong Kong','Asia/Hong_Kong'],['Tokyo','Asia/Tokyo'],['Sydney','Australia/Sydney']];
+ $('#app').innerHTML='<div class="card"><h3>Time in forex centres</h3><div id="ck"></div><div class="note">Uses your phone clock and the built-in time-zone database, so it works offline and shows daylight-saving correctly. It does not show market opening hours.</div></div>';
+ var paint=function(){var n=new Date();$('#ck').innerHTML=Z.map(function(z){var tm=n.toLocaleTimeString('en-GB',{timeZone:z[1],hour:'2-digit',minute:'2-digit',second:'2-digit'}),dd=n.toLocaleDateString('en-IN',{timeZone:z[1],weekday:'short',day:'numeric',month:'short'}),h=+n.toLocaleTimeString('en-GB',{timeZone:z[1],hour:'2-digit',hour12:false}).slice(0,2);return '<div class="row"><b>'+z[0]+'<br><small>'+dd+'</small></b><span class="big" style="font-size:22px">'+tm+' '+(h>=7&&h<19?'&#9728;&#65039;':'&#127769;')+'</span></div>'}).join('');};
+ paint();var iv=setInterval(function(){if(!$('#ck')){clearInterval(iv);return;}paint();},1000);
+}
+/* IFSC */
+function vIfsc(){
+ var rec=[];try{rec=JSON.parse(localStorage.csIfsc||'[]')}catch(e){}
+ $('#app').innerHTML='<div class="card"><h3>IFSC code lookup</h3><input id="ic" maxlength="11" placeholder="e.g. BARB0WANAPA" autocapitalize="characters" style="text-transform:uppercase"><button class="btn" id="ig" type="button">Find branch</button><div id="ir"></div><div class="note">Source: Razorpay IFSC dataset built from RBI NEFT/RTGS lists. Branch details can lag; confirm with the bank for large transfers. Search by bank/branch name is not available in this free source.</div></div><div class="card"><h3>Recent</h3><div id="irec"></div></div>';
+ var showRec=function(){$('#irec').innerHTML=rec.length?rec.map(function(c){return '<button class="btn sm alt" data-ifsc="'+c+'" type="button">'+c+'</button>'}).join(''):'<div class="note">Nothing yet.</div>';};showRec();
+ var go=function(c){c=(c||$('#ic').value).trim().toUpperCase();$('#ic').value=c;
+  if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(c)){$('#ir').innerHTML='<div class="err">IFSC is 11 characters: 4 letters, 0, then 6 letters/digits.</div>';return;}
+  $('#ir').innerHTML='<div class="note">Looking up...</div>';
+  fetch('https://ifsc.razorpay.com/'+c).then(function(r){if(r.status===404)throw new Error('nf');if(!r.ok)throw new Error('x');return r.json();}).then(function(d){
+   rec=[c].concat(rec.filter(function(x){return x!==c})).slice(0,8);try{localStorage.csIfsc=JSON.stringify(rec)}catch(e){}showRec();
+   var fl=function(k,l){return '<span class="'+(d[k]?'ok':'no')+'">'+l+(d[k]?' Yes':' No')+'</span> '};
+   var txt=d.BANK+' | '+d.BRANCH+' | IFSC '+d.IFSC+' | MICR '+(d.MICR||'-')+' | '+d.ADDRESS;
+   $('#ir').innerHTML='<div style="margin-top:10px"><div class="row"><b>Bank</b><span>'+esc(d.BANK)+'</span></div><div class="row"><b>Branch</b><span>'+esc(d.BRANCH)+'</span></div><div class="row"><b>IFSC</b><span>'+esc(d.IFSC)+'</span></div><div class="row"><b>MICR</b><span>'+esc(d.MICR||'-')+'</span></div><div class="row"><b>SWIFT</b><span>'+esc(d.SWIFT||'-')+'</span></div><div class="row"><b>City / District</b><span>'+esc(d.CITY)+' / '+esc(d.DISTRICT)+'</span></div><div class="row"><b>State</b><span>'+esc(d.STATE)+'</span></div><div class="row"><b>Address</b><span>'+esc(d.ADDRESS)+'</span></div><div class="row"><b>Contact</b><span>'+esc(d.CONTACT||'-')+'</span></div><div style="margin-top:8px">'+fl('NEFT','NEFT ')+fl('RTGS','RTGS ')+fl('IMPS','IMPS ')+fl('UPI','UPI ')+'</div><button class="btn sm" id="icp" type="button">Copy details</button></div>';
+   $('#icp').onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(txt);this.textContent='Copied';};
+  }).catch(function(e){$('#ir').innerHTML='<div class="err">'+(e.message==='nf'?'IFSC not found. Check the code.':'Lookup failed. Try again.')+'</div>';});};
+ $('#ig').onclick=function(){go()};$('#ic').addEventListener('keydown',function(e){if(e.key==='Enter')go()});
+ $('#irec').onclick=function(e){var b=e.target.closest('[data-ifsc]');if(b)go(b.dataset.ifsc)};
+}
+/* PIN */
+function vPin(){
+ $('#app').innerHTML='<div class="card"><h3>PIN code / Post office</h3><input id="pq" placeholder="6-digit PIN or post office name" inputmode="search"><button class="btn" id="pg" type="button">Search</button><div id="pr"></div><div class="note">Source: India Post data via postalpincode.in (free, third party). For official confirmation use indiapost.gov.in.</div></div>';
+ var go=function(){var q=$('#pq').value.trim();if(!q)return;var u=/^\d{6}$/.test(q)?'https://api.postalpincode.in/pincode/'+q:'https://api.postalpincode.in/postoffice/'+encodeURIComponent(q);
+  $('#pr').innerHTML='<div class="note">Searching...</div>';
+  getJSON(u).then(function(a){var r=a&&a[0];if(!r||r.Status!=='Success'||!r.PostOffice){$('#pr').innerHTML='<div class="err">No result found.</div>';return;}
+   $('#pr').innerHTML='<div class="note" style="margin-top:8px">'+esc(r.Message)+'</div>'+r.PostOffice.slice(0,40).map(function(p){return '<div class="card" style="box-shadow:none;border:1px solid #e3e7f4;padding:10px"><b>'+esc(p.Name)+'</b> <span class="'+(p.DeliveryStatus==='Delivery'?'ok':'no')+'">'+esc(p.DeliveryStatus)+'</span><div class="row"><b>PIN</b><span>'+esc(p.Pincode)+'</span></div><div class="row"><b>Type</b><span>'+esc(p.BranchType)+'</span></div><div class="row"><b>District</b><span>'+esc(p.District)+'</span></div><div class="row"><b>State</b><span>'+esc(p.State)+'</span></div></div>'}).join('');
+  }).catch(function(){$('#pr').innerHTML='<div class="err">Search failed. Try again.</div>';});};
+ $('#pg').onclick=go;$('#pq').addEventListener('keydown',function(e){if(e.key==='Enter')go()});
+}
+/* CALENDAR */
+var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var FIXED={'0-26':'Republic Day','7-15':'Independence Day','9-2':'Gandhi Jayanti'};
+function vCal(){
+ var now=new Date();
+ $('#app').innerHTML='<div class="card"><h3 id="today"></h3><div class="note" id="tn"></div></div><div class="card"><h3>Month view</h3><select id="cm"></select><input id="cy" type="number" value="'+now.getFullYear()+'"><div class="cal" id="cg"></div><div class="lg"><span><i style="background:#fde0e0"></i>Sunday / 2nd-4th Saturday</span><span><i style="background:#ffe9c7"></i>Fixed national holiday</span></div></div><div class="card"><h3>Cheque validity</h3><input id="cd" type="date"><div class="out" id="cv">Pick the date written on the cheque</div><div class="note">A cheque is valid for 3 months from its date (RBI rule). Last valid day shown is the same date 3 months later, less one day, as commonly applied by banks. Confirm with your bank\'s circular for edge cases.</div></div><div class="warn">Sundays and 2nd/4th Saturdays are computed by rule. Only 3 fixed-date national holidays are marked. State-wise and festival holidays vary and are NOT calculated here. Check the official RBI list: <a href="https://www.rbi.org.in/Scripts/HolidayMatrixDisplay.aspx" target="_blank" rel="noopener">RBI holiday matrix</a>.</div>';
+ var cm=$('#cm');cm.innerHTML=MN.map(function(m,i){return '<option value="'+i+'"'+(i===now.getMonth()?' selected':'')+'>'+m+'</option>'}).join('');
+ var isHol=function(d){var w=d.getDay();if(w===0)return 'Sunday';if(w===6){var n=Math.ceil(d.getDate()/7);if(n===2||n===4)return (n===2?'2nd':'4th')+' Saturday';}var f=FIXED[d.getMonth()+'-'+d.getDate()];return f||'';};
+ var tn=isHol(now);$('#today').textContent=now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ $('#tn').innerHTML=tn?'<span class="no">Bank holiday by rule: '+tn+'</span>':'<span class="ok">Working day by rule</span> (state/festival holidays not checked)';
+ var draw=function(){var m=+cm.value,y=+$('#cy').value;var first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();var h=['S','M','T','W','T','F','S'].map(function(x){return '<div class="d">'+x+'</div>'}).join('');for(var i=0;i<first;i++)h+='<div></div>';
+  for(var d=1;d<=days;d++){var dd=new Date(y,m,d),w=isHol(dd),c=!w?'':(FIXED[m+'-'+d]?'n':'h');if(dd.toDateString()===now.toDateString())c+=' t';h+='<div class="'+c+'" title="'+w+'">'+d+'</div>';}
+  $('#cg').innerHTML=h;};
+ cm.addEventListener('input',draw);$('#cy').addEventListener('input',draw);draw();
+ $('#cd').addEventListener('input',function(){var v=this.value;if(!v)return;var p=v.split('-').map(Number);var e=new Date(p[0],p[1]-1+3,p[2]);e.setDate(e.getDate()-1);var days=Math.round((e-new Date(new Date().toDateString()))/864e5);var s=e.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});$('#cv').innerHTML='Valid up to '+s+'<br><small>'+(days<0?'Expired '+(-days)+' day(s) ago (stale cheque)':days+' day(s) left from today')+'</small>';});
+}
+/* WORDS */
+var ON=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],TN=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+function two(n){return n<20?ON[n]:TN[Math.floor(n/10)]+(n%10?' '+ON[n%10]:'');}
+function three(n){var s='';if(n>=100){s=ON[Math.floor(n/100)]+' Hundred';n%=100;if(n)s+=' ';}return s+(n?two(n):'');}
+function words(n){if(n===0)return 'Zero';var p=[];var cr=Math.floor(n/1e7);n%=1e7;var l=Math.floor(n/1e5);n%=1e5;var th=Math.floor(n/1e3);n%=1e3;
+ if(cr)p.push((cr>=100?words(cr):three(cr))+' Crore');if(l)p.push(two(l)+' Lakh');if(th)p.push(two(th)+' Thousand');if(n)p.push(three(n));return p.join(' ');}
+function vWords(){
+ $('#app').innerHTML='<div class="card"><h3>Amount in words (Indian system)</h3><input id="wa" inputmode="decimal" placeholder="e.g. 1234567.50"><div class="out" id="wo">Type an amount</div><button class="btn sm" id="wc" type="button">Copy</button><div class="row" style="margin-top:8px"><b>Indian format</b><span id="wf">-</span></div><div class="note">Up to 99,99,99,99,999.99. Check the words against the figures before writing a cheque or voucher.</div></div>';
+ var f=function(){var v=$('#wa').value.replace(/,/g,'').trim();if(!/^\d+(\.\d{1,2})?$/.test(v)){$('#wo').textContent=v?'Enter a valid amount (max 2 decimals)':'Type an amount';$('#wf').textContent='-';return;}
+  var a=v.split('.'),r=Number(a[0]),ps=Number((a[1]||'0').padEnd(2,'0'));if(r>=1e11){$('#wo').textContent='Amount too large';return;}
+  var s='Rupees '+words(r)+(ps?' and '+two(ps)+' Paise':'')+' Only';$('#wo').textContent=s;$('#wf').textContent=inr(Number(v));};
+ $('#wa').addEventListener('input',f);$('#wc').onclick=function(){navigator.clipboard&&navigator.clipboard.writeText($('#wo').textContent);this.textContent='Copied';};
+}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b)open_(b.dataset.go);});
+$('#back').onclick=function(){history.back();};
+function route(){var k=location.hash.slice(1);if(k&&TILES.some(function(t){return t[0]===k}))open_(k);else home();}
+window.addEventListener('hashchange',route);
+setInterval(function(){if(document.hidden)return;if(location.hash&&LIVE)LIVE();else if(!location.hash)fillTicker();},180000);
+route();
+</script><script>
+(function(){
+var P={
+up:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+down:'<path d="M3 7l6 6 4-4 8 8M15 17h6v-6"/>',
+bars:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
+pie:'<path d="M12 3v9h9"/><path d="M12 3a9 9 0 109 9"/>',
+bank:'<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>',
+calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
+doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+image:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/>',
+music:'<path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>',
+video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
+text:'<path d="M5 6h14M12 6v13M9 19h6"/>',
+link:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+cal:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ruler:'<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1"/>',
+cut:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8 8l12 10M8 16L20 6"/>',
+folder:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',
+code:'<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',
+heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
+star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+camera:'<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/>',
+mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+dl:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
+ul:'<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+pen:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+drop:'<path d="M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z"/>',
+thermo:'<path d="M10 14V5a2 2 0 014 0v9a4 4 0 11-4 0z"/>',
+gift:'<rect x="3" y="9" width="18" height="4" rx="1"/><rect x="5" y="13" width="14" height="8" rx="1"/><path d="M12 9v12M12 9c-3 0-4-4-1-4 2 0 1 4 1 4zM12 9c3 0 4-4 1-4-2 0-1 4-1 4z"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>',
+shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+pct:'<path d="M19 5L5 19"/><circle cx="7" cy="7.5" r="2"/><circle cx="17" cy="16.5" r="2"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+minus:'<path d="M5 12h14"/>',
+swap:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',
+refresh:'<path d="M20 11a8 8 0 00-14-4L4 9M4 4v5h5M4 13a8 8 0 0014 4l2-2M20 20v-5h-5"/>',
+money:'<circle cx="12" cy="12" r="9"/><path d="M9 8h6M9 12h6M9 8c4 0 4 5 0 5l5 4"/>',
+check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+x:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
+alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+play:'<path d="M7 4l13 8-13 8z"/>',
+dice:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/>',
+box:'<path d="M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/>',
+book:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19a2 2 0 012-2h13"/>',
+bld:'<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>',
+face:'<circle cx="12" cy="12" r="9"/><path d="M8 14a5 5 0 008 0M9 9.5h.01M15 9.5h.01"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
+moon:'<path d="M20 14A8 8 0 1110 4a7 7 0 0010 10z"/>',
+leaf:'<path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l8-8"/>',
+flame:'<path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-3 2-4 2-7 1 1 2 2 3-3z"/>',
+cart:'<path d="M3 4h3l2 12h11l2-8H7"/><path d="M10 20h.01M17 20h.01"/>',
+fork:'<path d="M7 3v8a2 2 0 004 0V3M9 3v18M17 3c-2 2-2 7 0 9v9"/>',
+car:'<path d="M4 16v-4l2-5h12l2 5v4zM4 16v3M20 16v3M7 13h.01M17 13h.01"/>',
+plane:'<path d="M3 13l8-2-3-8 2-1 6 8 5-1 1 2-5 2-1 5-2 1-2-6-5 1z"/>',
+trophy:'<path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4v1a4 4 0 004 4M16 6h4v1a4 4 0 01-4 4M12 14v4M8 20h8"/>',
+cloud:'<path d="M7 18a4 4 0 010-8 5 5 0 019.5-1A4.5 4.5 0 0116.5 18z"/>',
+wifi:'<path d="M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0M12 19.5h.01"/>',
+scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M4 12h16"/>',
+ball:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/>',
+eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+dot:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>',
+arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+hand:'<path d="M8 12V6a1.5 1.5 0 013 0v5M11 11V4.5a1.5 1.5 0 013 0V11M14 11V6a1.5 1.5 0 013 0v7a6 6 0 01-6 6h-1a5 5 0 01-4-2l-3-4a1.5 1.5 0 012.5-1.5L8 14"/>'
+};
+var G={
+up:'📈💹🚀⬆↗⤴🔝',down:'📉⬇↘⤵',bars:'📊🎚🎛📶🔊🎙📻📡🥁🎤🎶🎼🎧',pie:'🥧🍕🍰🎂',
+bank:'🏦🏛🏧🏤🏢🏙🏗🏘🏠🏡🏪',calc:'🧮🔢🔟🟰➗🆗🔣🔡🔠🔤🈁',
+doc:'📄📑📃📜📰🗞📝📋📇🧾🗒🗂📂📁🗃🗄📘📗📕📙📓📒📔📚🖹',image:'🖼🌅🌄🌇🌆🌃🌉🏞🌁📸📷🤳',
+music:'🎵🎸🎹🎺🎻🎷🪘',video:'🎬🎞📹🎥📺📽🎦',text:'🅰🆎🔤✍🖋🖊✒🅱',link:'🔗🖇⛓📎',
+lock:'🔒🔏🔐🔓',key:'🔑🗝',cal:'📅📆🗓',clock:'⏰⏱⏲🕐🕓🕰⏳⌛🕒🕑🕔🕕🕖🕗🕘🕙🕚🕛⌚',
+ruler:'📐📏🪜',globe:'🌐🌍🌎🌏🇮🇳🏳🚩🏴🏁',tag:'🏷🔖🆔🪪📛',cut:'✂🗜🔪🪚',
+folder:'📤📥📦🗳',code:'⌨🖥💻👾🕸🧑‍💻🧑💾💽💿📀🖨🖱🖵🆘{}🧬',
+heart:'❤🧡💛💚💙💜🖤🤍🤎💔💕💞💓💗💖💘💝💟❣🩶🫁🩹💊💉🩸',
+search:'🔍🔎🕵🔬🔭',home:'🏠',star:'⭐🌟✨💫🎖🏅🥇🥈🥉',mail:'📧✉📨📩💌📮',
+phone:'📱📲📞☎📟📠📵',camera:'📷',mic:'🎤',dl:'⬇📥',ul:'📤',gear:'⚙🛠🔧🔩🔌🪛🧰🔋🧲',trash:'🗑🧹🧼🧽🚫🧴🧺',
+pen:'✏📌🖌🖍🎨',grid:'🟦🟪🟫⬜⬛🔳🔲🔘🧱🪟🟥🟧🟨🟩🀄▪▫',bolt:'⚡',drop:'💧🌊🫧💦☔🚰',thermo:'🌡',gift:'🎁🎉🎊🎈🎀',
+user:'👤🧑👥👧👴🧓🙋🙅🤝👨👩',map:'🗺📍🧭',shield:'🛡🥷🕶🙈',pct:'％%🏷',plus:'➕➕',minus:'➖',
+swap:'🔁🔀🔂↩↪🔃↔↕➡⬅',refresh:'🔄♻↻',money:'💰💵💸💳💲💱🪙💎💯🧾',check:'✅✔☑',x:'❌❎✖❗⭕⚪⚫',info:'ℹ❓❔?🤔',alert:'⚠❗🚨',
+play:'▶⏯⏩⏭',dice:'🎲🎰🃏🎱🧩♠♣♥♦🎮🕹',box:'🧊📦🧱',book:'📖🎓📚',bld:'🏢',
+face:'🙃😀😃😄😁😆😅😂🤣😊😇🙂😉😌😍🥰😘😋😜🤪🤨😐😑😶🙄😏🤤😪😷🤒🤕🤢🥴😵🤯🥳😎🤓😕😟🙁😮😯😲😳🥺😦😨😰😥😢😭😱😖😣😞😓😩😫🥱😤😡😠🤬💀🤡🫠😴',
+sun:'☀🌤⛅🌅🌈🌗🌓🌑🌕',moon:'🌙🌛',leaf:'🌿🌴🌳🍀☘🌱🌲',flame:'🔥',cart:'🛒🛍',fork:'🍳🍽🥗🍅🍏🍎🍔🍟🌭🥪🌮☕🍵🧂🥧🍽',
+car:'🚗🚕🚙🚌🚎🚓🚑🚚🛵🏍🚲⛽',plane:'✈🛫🛬🚁🛸',trophy:'🏆🥇',cloud:'☁🌫☂⛈❄',wifi:'📶',scan:'🪞',ball:'⚽🏀🏈⚾🎾🏐🎡🎯',
+eye:'👁👀',hand:'✌🤞👍👎👏🙏✋🤚👋💪🤌🖖👌🤟🤘👈👉👆👇☝✊👊🙌🤲',arrow:'➡',dot:'🟢🔴🔵🟡⚪'
+};
+var M={};Object.keys(G).forEach(function(k){Array.from(G[k]).forEach(function(ch){if(!M[ch])M[ch]=k})});
+var RX=/(?:\p{Extended_Pictographic}[\uFE0F\u200D\u20E3]*(?:\u200D\p{Extended_Pictographic}[\uFE0F]*)*|\p{Regional_Indicator}{2}|[\u2B1B\u2B1C\u2B50\u23F0-\u23F3\u231A\u231B]|[#*0-9]\uFE0F?\u20E3)/gu;
+var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,OPTION:1,SELECT:1,TITLE:1,CODE:1,PRE:1};
+function svg(k){return '<svg class="aic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[k]||P.dot)+'</svg>'}
+function glyph(em){var b=em.replace(/[\uFE0F\u200D\u20E3]/g,'');var f=Array.from(b)[0];return M[f]||M[b]||'dot'}
+function ok(n){var e=n.parentNode;while(e&&e.nodeType===1){if(SKIP[e.tagName]||e.id==='pagebox'||e.classList&&e.classList.contains('noicon')||e.isContentEditable)return false;e=e.parentNode}return true}
+function conv(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),a=[],n;while(n=w.nextNode()){if(n.nodeValue&&/[^\x00-\u2000]/.test(n.nodeValue))a.push(n)}
+a.forEach(function(n){var t=n.nodeValue;RX.lastIndex=0;if(!RX.test(t)||!ok(n))return;RX.lastIndex=0;var s=t.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]});
+var h=s.replace(RX,function(m){if(/^[\u00A9\u00AE\u2122]/.test(m))return m;if(/^[#*0-9]/.test(m))return m;return svg(glyph(m))});if(h===s)return;var sp=document.createElement('span');sp.className='aicw';sp.innerHTML=h;n.parentNode.replaceChild(sp,n)})}
+var st=document.createElement('style');st.textContent='.aic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.aicw{display:contents}.aicw .aic+*{}';document.head.appendChild(st);
+var q=false;function run(){q=false;try{conv(document.body)}catch(e){}}
+function sched(){if(!q){q=true;(window.requestAnimationFrame||setTimeout)(run)}}
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==='characterData'||m.addedNodes.length){sched();break}}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+if(document.readyState!=='loading')sched();else document.addEventListener('DOMContentLoaded',sched);
+})();
+
+</script>
+</body></html>
